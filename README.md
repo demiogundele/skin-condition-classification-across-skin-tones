@@ -38,7 +38,7 @@ https://github.com/google-research-datasets/scin
 The SCIN Dataset is licensed with SCIN Data Use License
 Modified: Filtered to Eczema, Insect Bite, and Folliculitis cases
 
-Research Paper:
+SCIN Research Paper Citation:
 
 
 @article{10.1001/jamanetworkopen.2024.46615,
