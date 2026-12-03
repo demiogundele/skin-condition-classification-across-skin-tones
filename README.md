@@ -1,24 +1,31 @@
 # CSC11 Course Project (Team: Demi Ogundele and Tilosana Sritharan) 
 
-Project Frame: Classify skin condition images (Eczema, Insect Bite, Folliculitis) across skin tones, using the SCIN dataset  (algorithmic, deep learning, LLM, and human baseline approaches), exploring the societal issue of racial bias in medical AI. Google’s SCIN dermatology dataset, which is designed to include a range of skin tones, was used to filter 516 confidence-weighted cases and build a stratified 336:180 training to test set split (seed 42) to prevent data leakage. 
-
-## Data Splitting 
-- description coming soon! for now, feel free to examine our working code files!
-
+The primary task of this project is to classify skin conditions into one of three categories: Eczema, Insect Bite, and Folliculitis. The input is an RGB image of a skin condition, and the desired output is a categorical classification of what the dominant skin condition is. The data is derived from the Skin Condition Image Network (SCIN) which is an open-sourced dataset that has over 10,000 skin, nail, and hair condition images contributed by people with annotations by dermatologists that have confidence weighted condition scores (Ward et al., 2024). To create a clean, single-label dataset, ambiguous multi-condition cases were withheld, and a minimum confidence threshold of min_confidence = 0.55 was applied to the weighted_skin_condition_label dictionary, leaving us with a pool of 516 cases. From this pool, 336 cases were designated for training, and 180 cases were set aside for testing. Addressing this task is important as medical machine learning models can often have varying levels of performance on different skin tones due to not being properly trained on representative data and darker skin tones. Curating a balanced dataset and analyzing the performance across different skin tones helps combat those issues. 
 
 ## Human Baseline 
-- description coming soon! for now, feel free to examine our working code files!
-
+The human baseline was completed by our team using a dedicated structured evaluation notebook that loaded human_baseline_subset.csv and displayed each case’s primary image path through a structured evaluation spreadsheet. Our team members used medical reference images found online as the basis for assessing each case with a single visualized picture. 
 
 ## Symbolic Approach (Algorithmic) 
-- Developed a computer-vision algorithm in Python (OpenCV, scikit-image, NumPy) with YCbCr skin segmentation, Hough circle detection, contour analysis, and LBP/GLCM texture features feeding a rule-based classifier
-  
+For the algorithmic component, we developed a computer vision research prototype in Python using OpenCV, scikit-image, and NumPy, aided by structural guidance from Microsoft Copilot Chat and coding assistance from Claude AI. The concepts of edge detection, contours, and shape recognition from lecture 3 were used as the baseline for completing the task. Initially, the algorithm was constructed in a way that converted images to YCbCr to extract the skin color and eliminate background information that is statistically relevant to different skin tones. Then, a list of features was created which includes the redness distribution, blob/circle detection, edge density, contour analysis, texture analysis using Local Binary Patterns (LBP), and Gray-Level Co-occurrence Matrix (GLCM). The result of the calculation was classified into a feature vector with the help of a rule-based engine which is based on the thresholds such as glcm_correlation for Folliculitis and lbp_uniformity for Insect Bite, with Eczema as a fallback. Although the baseline is not medically reliable, it is workable as a research prototype. Thus, this approach properly implements the classification principles required to move forward.  
 
 ## Machine Learning Approach 
-- description coming soon! for now, feel free to examine our working code files!
-
+Our final model architecture uses a Dinov2 image model (dinov2_vitb14) to turn each skin photo into a summary vector and then trains a simple linear layer on top to predict one of three skin conditions, which are Eczema, Insect Bite, or Folliculitis. We chose this setup because DINOv2 already has a strong sense of general visual patterns from lots of images. This feature provides useful image representations even when our dataset is small, compared to other large-scale datasets. Moreover, it provides less risk of overfitting because we only train a small linear layer on top instead of re-training the whole model. This allows the model to be less prone to memorizing noise in the training photos. We also use class weights in the loss function and measure macro recall. This will prevent common conditions from drowning fewer common ones, displaying fairness across unequal class sizes. 
 
 ## LLM approach
+Ollama with gemma4:e4b was our choice of LLM. The final prompt structure (v0) was:
+ <task>
+Classify the skin condition present in the image.
+</task>
+<labels>
+Eczema 
+Insect Bite 
+Folliculitis 
+</labels> 
+Respond with exactly one label. 
+
+The image is passed in the images field, the schema limits response to one of three labels, and temperature and seed were both 0 so runs can be repeated. Just as the symbolic and ML approaches, the model received one image input, without the case ID. Because our task is straightforward, a single image input and single label output, our prompt was kept short was below Ollama’s context window. We used a 45-case development subset (15 per class) and a 30-case validation set (10 per class), both from our training subset, being disjoint with a fixed seed of 0. 
+
+### LLM Approach Setup
 1. pip install -r requirements.txt
 2. Install Ollama, then: ollama pull gemma4:e4b
 3. cd llmapproach
